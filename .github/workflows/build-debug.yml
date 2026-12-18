@@ -1,0 +1,31 @@
+name: Build Debug APK
+
+on:
+  workflow_dispatch: # 支持在网页手动点击触发
+
+jobs:
+  Android_Debug:
+    name: Android Debug
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out git repository
+        uses: actions/checkout@v4
+
+      - name: Setup Env
+        uses: ./.github/actions/setup
+
+      - name: Build Debug Packages
+        env:
+          DISABLE_SVG: 1
+        shell: bash
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: lx-music-debug-apks
+          # lx-music-mobile 通常会按 ABI 分包输出，用通配符匹配所有 debug apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
